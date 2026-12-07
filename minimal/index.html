@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why a minimalist design? — 11STUDIO</title>
+<meta name="description" content="Why a minimalist design? A short essay by 11studio: when a look costs nothing, only the content carries a page.">
+<link rel="canonical" href="https://11-studio.it/minimal/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="11studio">
+<meta property="og:title" content="Why a minimalist design? — 11STUDIO">
+<meta property="og:description" content="When a look costs nothing, only the content carries a page.">
+<meta property="og:url" content="https://11-studio.it/minimal/">
+<meta property="og:image" content="https://11-studio.it/img/OG-COVER.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/img/APPLE-TOUCH-ICON.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+
+<style>
+  :root{
+    /* paper — the light room. JS interpolates these toward the dark room on scroll. */
+    --ink:#151513;
+    --ground:#F3F3F0;
+    --mute:#87877F;
+    --faint:#C0C0B7;
+    --rule:#DDDDD7;
+    --sans:"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --pad:clamp(20px,5vw,72px);
+    --col:20ch;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+
+  html{
+    scroll-snap-type:y mandatory;
+    scroll-padding-top:0;
+  }
+  /* snap holds at every size: a chapter taller than the screen still scrolls
+     freely inside itself (browsers allow that for oversized snap areas) */
+
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.55;
+    overflow-x:hidden;
+    font-synthesis-weight:none;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* the 11STUDIO red, used only in small doses: full stops, a dot here and there */
+  :root{--accent:#ff2020}
+  .r{color:var(--accent)}
+  ::selection{background:var(--accent);color:#fff}
+  b,strong{font-weight:400}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+
+  .page{max-width:1440px;margin:0 auto;padding-inline:var(--pad)}
+
+  /* ---------- progress ----------
+     one hairline on the left, filled top to bottom as you read; no numbers */
+  .vprog{
+    position:fixed;
+    left:clamp(8px,2.2vw,32px);
+    top:50%;
+    width:1px;
+    height:min(38vh,340px);
+    transform:translateY(-50%);
+    background:var(--rule);
+    z-index:5;
+    pointer-events:none;
+  }
+  .vprog i{
+    display:block;width:100%;height:100%;
+    background:var(--ink);
+    transform:scaleY(0);
+    transform-origin:50% 0;
+  }
+
+  /* ---------- chapters ---------- */
+  .ch{
+    min-height:100svh;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    display:grid;
+    grid-template-columns:1fr;
+    align-content:center;
+    gap:clamp(28px,5vh,56px);
+    padding-block:clamp(72px,12vh,120px);
+    border-top:1px solid var(--rule);
+  }
+  .ch:first-of-type{border-top:none}
+  /* a dark room carries no rule: the tone change is the division */
+  .ch[data-dark],.ch[data-dark] + .ch{border-top-color:transparent}
+
+  .lab{margin:0;color:var(--mute);display:flex;align-items:center;gap:10px}
+  .lab::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
+  .lab i{font-style:italic;letter-spacing:.005em}
+
+  /* ---------- 01 hero ---------- */
+  .top{
+    position:absolute;
+    top:0;left:0;right:0;
+    display:flex;
+    justify-content:space-between;
+    gap:24px;
+    padding:22px var(--pad);
+    max-width:1440px;
+    margin:0 auto;
+    color:var(--mute);
+    align-items:center;
+  }
+  .top-logo{display:block}
+  /* date and time, as on the home of 11-studio.it */
+  .hmeta{display:flex;align-items:center;gap:10px}
+  .date-display,.time-display{
+    font-family:Inter,"Helvetica Neue",Arial,sans-serif;
+    font-size:18px;font-weight:500;line-height:1;letter-spacing:0;
+    color:var(--ink);white-space:nowrap;
+  }
+  .date-day,.time-colon{color:#ff2020}
+  .top-logo img{display:block;height:clamp(16px,1.6vw,22px);width:auto}
+  .hero{gap:clamp(26px,4.6vh,52px)}
+  h1{
+    margin:0;
+    font-size:clamp(2.6rem,min(17.5vw,19vh),13rem);
+    font-weight:500;
+    line-height:.94;
+    letter-spacing:-.048em;
+  }
+
+  .hl{display:block;white-space:nowrap}
+
+  /* the way down: just an arrow */
+  .cue{justify-self:start;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--ink);font-size:clamp(28px,2.4vw,36px);line-height:1;padding:4px 8px 4px 0}
+  .cue i{width:4px;height:4px;border-radius:50%;background:#ff2020}
+  .cue span{display:block;animation:nudge 2.4s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+
+  /* ---------- 02 the read ---------- */
+  .read{
+    margin:0;
+    max-width:28ch;
+    font-size:clamp(1.35rem,4.2vw,3.2rem);
+    font-weight:500;
+    line-height:1.18;
+    letter-spacing:-.028em;
+  }
+  .read w{opacity:.14}
+
+  /* ---------- 03 beliefs ---------- */
+  .creed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(22px,4vh,44px)}
+  .creed li{
+    font-size:clamp(1.05rem,2.6vw,1.9rem);
+    line-height:1.24;
+    letter-spacing:-.016em;
+    max-width:36ch;
+  }
+
+  /* ---------- 04/05 big words ---------- */
+  .big{
+    list-style:none;margin:0;padding:0;
+    font-size:clamp(2.9rem,min(11vw,14vh),8.6rem);
+    font-weight:500;
+    line-height:.98;
+    letter-spacing:-.045em;
+  }
+  .big li{display:flex;align-items:flex-start;gap:.12em;width:max-content;max-width:100%}
+  /* method: the list is as wide as its longest word, so the numbers line up in one column */
+  ol.big{width:max-content;max-width:100%}
+  ol.big li{width:auto;justify-content:space-between}
+  .big sup{
+    font-size:clamp(11px,.16em,15px);
+    font-weight:400;
+    letter-spacing:0;
+    color:var(--accent);
+    font-variant-numeric:tabular-nums;
+    padding-top:.9em;
+    order:2;
+  }
+  /* work flows as one line of nouns, slashes in the quiet colour */
+  .big.flow{display:flex;flex-wrap:wrap;column-gap:.28em;max-width:12ch}
+  .big.flow li{display:inline}
+  .big.flow .sl{color:var(--accent);font-weight:400}
+
+  /* ---------- 06 contact ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:24px}
+  @media (min-width:860px){
+    .grid{grid-template-columns:var(--col) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+  }
+  .end h2{
+    margin:0;
+    font-size:clamp(1.6rem,4.6vw,3.6rem);
+    font-weight:500;
+    line-height:1.1;
+    letter-spacing:-.032em;
+    max-width:22ch;
+  }
+  .end p{margin:22px 0 0;color:var(--mute);max-width:50ch}
+  .mail{
+    display:inline-block;
+    margin-top:clamp(28px,5vh,52px);
+    font-size:clamp(1.1rem,2.4vw,1.8rem);
+    letter-spacing:-.018em;
+    box-shadow:inset 0 -1px 0 var(--accent);
+    padding-bottom:2px;
+    transition:box-shadow .15s ease;
+  }
+  .mail:hover{box-shadow:inset 0 -2px 0 var(--accent)}
+
+  /* ---------- footer ----------
+     the same footer as the documents on 11-studio.it: white, fixed under the
+     page, uncovered as the last chapter scrolls away */
+  @font-face{font-family:Inter;font-style:normal;font-weight:300 500;font-display:swap;src:url("fonts/inter-300-400-500.woff2") format("woff2")}
+  @font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url("fonts/instrument-serif-italic-400.woff2") format("woff2")}
+  :root{--df-h:clamp(280px,42vh,380px);--df-red:#ff2020;--df-muted:rgba(0,0,0,.58)}
+
+  .sheet{position:relative;z-index:1;background:var(--ground)}
+  .df-room{height:var(--df-h);scroll-snap-align:end}
+
+  .doc-foot{
+    position:fixed;left:0;right:0;bottom:0;
+    height:var(--df-h);
+    z-index:0;
+    background:#fff;color:#111;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:32px 48px;
+    padding:clamp(24px,3.6vh,40px) clamp(24px,5vw,88px);
+    font-family:Inter,system-ui,sans-serif;font-weight:300;
+  }
+  .doc-foot p{margin:0}
+  .df-mark{display:block;height:clamp(112px,26vh,260px);width:auto;user-select:none;-webkit-user-drag:none}
+  .df-logo{display:none}
+  .df-details{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+  .df-lead{font-size:clamp(26px,2.9vw,50px);line-height:1.1;letter-spacing:-.01em}
+  .df-lead em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:550;font-size:1.08em;color:var(--df-red)}
+  .df-contact{margin-top:clamp(16px,2.4vh,26px) !important}
+  .df-contact a{font-size:clamp(15px,1.3vw,20px);color:#111;box-shadow:inset 0 -1px 0 rgb(255 32 32 / .85);transition:box-shadow .15s ease}
+  .df-contact a:hover{box-shadow:inset 0 -2px 0 var(--df-red)}
+  .df-legal{margin-top:clamp(18px,2.6vh,30px) !important;font-size:12.5px;letter-spacing:.02em;color:var(--df-muted)}
+  .df-place{margin-top:5px !important;font-size:12.5px;letter-spacing:.02em;color:var(--df-muted)}
+  @media (max-width:720px){
+    :root{--df-h:clamp(230px,32vh,310px)}
+    .doc-foot{flex-direction:column;align-items:stretch;gap:clamp(24px,4vh,40px)}
+    .df-mark{display:none}
+    .df-details{align-items:flex-start;text-align:left}
+    .df-logo{display:block;width:100%;height:auto;max-height:clamp(48px,10vh,92px);object-fit:contain;object-position:left center}
+  }
+
+  /* ---------- plates ----------
+     wordless interludes: circles, squares, triangles and lines in three
+     primaries plus ink. They are simply there; under the pointer each shape
+     drifts at its own depth (--mx/--my) and the whole thing opens up a little,
+     every piece easing away from the centre (--hv) */
+  .plate{
+    --red:#ff2020; --blue:#2445C9; --yellow:#F4C430;
+    min-height:100svh;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    display:grid;
+    place-items:center;
+    padding-block:clamp(32px,6vh,64px);
+  }
+  .plate + .ch{border-top-color:transparent}
+  .plate svg{width:min(100%,84svh);height:auto;overflow:visible}
+  .plate .el{
+    transform-box:fill-box;
+    transform-origin:50% 50%;
+    transform:
+      translate(calc((var(--mx,0) * var(--dp,10) + var(--hv,0) * var(--sx,0)) * 1px),
+                calc((var(--my,0) * var(--dp,10) + var(--hv,0) * var(--sy,0)) * 1px))
+      scale(calc(1 + var(--hv,0) * .035));
+    transition:transform .9s cubic-bezier(.16,1,.3,1);
+  }
+  .plate .mul{mix-blend-mode:multiply}
+  .plate [data-f=red]{fill:var(--red)}
+  .plate [data-f=blue]{fill:var(--blue)}
+  .plate [data-f=yellow]{fill:var(--yellow)}
+  .plate [data-f=ink]{fill:var(--ink)}
+  .plate [data-s]{stroke:var(--ink)}
+
+  /* ---------- scramble ----------
+     the real letter keeps its place in the line (so nothing reflows) but is
+     not painted; a random glyph is drawn on top of it until it settles */
+  .g{position:relative;-webkit-text-fill-color:transparent}
+  .g::after{
+    content:attr(data-g);
+    position:absolute;left:0;top:0;
+    -webkit-text-fill-color:currentColor;
+    pointer-events:none;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-snap-type:none}
+    .ch{min-height:0;padding-block:64px}
+    .read w{opacity:1}
+    .cue span{animation:none}
+    .vprog{display:none}
+    *{transition-duration:.001ms !important}
+  }
+</style>
+
+<div class="vprog" aria-hidden="true"><i></i></div>
+
+<div class="sheet">
+<div class="page">
+
+  <header class="top">
+    <a class="top-logo" href="https://11-studio.it"><img src="img/LOGO.png" width="1579" height="259" alt="11STUDIO"></a>
+    <div class="hmeta">
+      <span class="date-display"></span>
+      <span class="time-display"></span>
+    </div>
+  </header>
+
+  <section class="ch hero" id="c1">
+    <h1><span class="hl">Why a</span> <span class="hl">minimalist</span> <span class="hl">design<span class="r">?</span></span></h1>
+
+    <a class="cue" href="#c2" aria-label="Scroll down"><span aria-hidden="true">&darr;</span><i aria-hidden="true"></i></a>
+  </section>
+
+  <section class="ch" id="c2" data-dark>
+    <p class="lab"><i>The problem</i></p>
+    <p class="read" data-words>Call it graphic bulimia: generating a look costs nothing now, so every page arrives overfed with gradients on glows on motion on mascots; there is a great deal to look at and almost nothing to read.</p>
+  </section>
+
+  <div class="plate" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000">
+      <defs>
+        <pattern id="hatchA" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+          <line x1="0" y1="0" x2="0" y2="14" data-s stroke-width="2.5"/>
+        </pattern>
+      </defs>
+      <path d="M90 910 L90 700 A210 210 0 0 1 300 910 Z" fill="url(#hatchA)"/>
+      <g>
+        <circle cx="420" cy="500" r="250" data-f="blue"/>
+        <path d="M150 610 A290 290 0 0 1 300 240" fill="none" data-s stroke-width="2"/>
+        <circle class="mul" cx="640" cy="370" r="125" data-f="red"/>
+        <circle class="mul" cx="300" cy="300" r="72" data-f="yellow"/>
+        <circle cx="640" cy="370" r="178" fill="none" data-s stroke-width="3"/>
+        <circle cx="735" cy="705" r="34" data-f="ink"/>
+        <g>
+          <circle cx="860" cy="150" r="40" fill="none" data-s stroke-width="2"/>
+          <circle cx="860" cy="150" r="24" fill="none" data-s stroke-width="2"/>
+          <circle cx="860" cy="150" r="8" data-f="red"/>
+        </g>
+      </g>
+      <line x1="110" y1="840" x2="890" y2="160" data-s stroke-width="5"/>
+      <line x1="150" y1="880" x2="910" y2="610" data-s stroke-width="2"/>
+      <polygon points="170,700 260,540 320,760" data-f="ink"/>
+      <g transform="rotate(18 585 700)">
+        <rect class="mul" x="555" y="670" width="60" height="60" data-f="yellow"/>
+      </g>
+      <g>
+        <circle cx="470" cy="905" r="5" data-f="ink"/><circle cx="500" cy="905" r="5" data-f="ink"/><circle cx="530" cy="905" r="5" data-f="ink"/>
+        <circle cx="560" cy="905" r="5" data-f="ink"/><circle cx="590" cy="905" r="5" data-f="ink"/>
+      </g>
+      <g>
+        <rect x="790" y="790" width="28" height="28" data-f="ink"/><rect x="846" y="790" width="28" height="28" data-f="ink"/>
+        <rect x="818" y="818" width="28" height="28" data-f="ink"/>
+        <rect x="790" y="846" width="28" height="28" data-f="ink"/><rect x="846" y="846" width="28" height="28" data-f="ink"/>
+      </g>
+    </svg>
+  </div>
+
+  <section class="ch" id="c3">
+    <p class="lab"><i>Why minimal</i></p>
+    <ul class="creed">
+      <li>A minimal page has nowhere to hide, so every sentence stands in the open.</li>
+      <li>Excess is cheap to make and easy to ignore; restraint is neither.</li>
+      <li>Minimalism is not less design but design that trusts the content to carry the weight.</li>
+    </ul>
+  </section>
+
+  <section class="ch" id="c4" data-dark>
+    <p class="lab"><i>What we hold</i></p>
+    <ul class="creed">
+      <li>We listen to the idea for two hours before we draw a single line,</li>
+      <li>then we weigh it, deciding what stays, what goes and what it actually means;</li>
+      <li>only when it holds in plain text do we start to build.</li>
+    </ul>
+  </section>
+
+  <div class="plate" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000">
+      <defs>
+        <pattern id="hatchB" width="12" height="12" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="12" y2="0" data-s stroke-width="2.5"/>
+        </pattern>
+      </defs>
+      <g>
+        <circle cx="150" cy="150" r="5" data-f="ink"/><circle cx="180" cy="150" r="5" data-f="ink"/><circle cx="210" cy="150" r="5" data-f="ink"/><circle cx="240" cy="150" r="5" data-f="ink"/>
+        <circle cx="150" cy="180" r="5" data-f="ink"/><circle cx="180" cy="180" r="5" data-f="ink"/><circle cx="210" cy="180" r="5" data-f="ink"/><circle cx="240" cy="180" r="5" data-f="red"/>
+        <circle cx="150" cy="210" r="5" data-f="ink"/><circle cx="180" cy="210" r="5" data-f="ink"/><circle cx="210" cy="210" r="5" data-f="ink"/><circle cx="240" cy="210" r="5" data-f="ink"/>
+      </g>
+      <line x1="470" y1="90" x2="470" y2="920" data-s stroke-width="2"/>
+      <g>
+        <g transform="rotate(14 670 330)">
+          <rect x="520" y="180" width="300" height="300" data-f="red"/>
+          <rect x="560" y="220" width="120" height="120" fill="url(#hatchB)"/>
+        </g>
+        <circle cx="360" cy="390" r="215" fill="none" data-s stroke-width="1.5" stroke-dasharray="1"/>
+        <circle cx="360" cy="390" r="170" data-f="ink"/>
+        <path class="mul" d="M190 770 A230 230 0 0 1 650 770 Z" data-f="yellow"/>
+        <polygon class="mul" points="590,830 870,830 730,570" data-f="blue"/>
+        <path d="M440 560 A30 30 0 0 1 500 560 Z" data-f="blue"/>
+      </g>
+      <line x1="150" y1="770" x2="700" y2="770" data-s stroke-width="1.5"/>
+      <polygon points="880,560 920,620 840,620" data-f="ink"/>
+      <rect x="120" y="860" width="760" height="10" data-f="ink"/>
+      <rect x="120" y="890" width="420" height="10" data-f="ink"/>
+      <circle cx="830" cy="150" r="26" data-f="red"/>
+    </svg>
+  </div>
+
+  <section class="ch" id="c5">
+    <ol class="big">
+      <li>Listen.<sup>01</sup></li>
+      <li>Write.<sup>02</sup></li>
+      <li>Draw.<sup>03</sup></li>
+      <li>Build.<sup>04</sup></li>
+    </ol>
+  </section>
+
+  <section class="ch" id="c6">
+    <ul class="big flow">
+      <li>Identity<span class="sl"> /</span></li>
+      <li>Editorial<span class="sl"> /</span></li>
+      <li>Websites<span class="sl"> /</span></li>
+      <li>Print.</li>
+    </ul>
+  </section>
+
+  <div class="plate" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000">
+      <defs>
+        <pattern id="hatchC" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="13" stroke="#fff" stroke-width="3"/>
+        </pattern>
+      </defs>
+      <g>
+        <path d="M215 380 A340 340 0 0 1 700 175" fill="none" data-s stroke-width="1.5"/>
+        <path d="M820 600 A340 340 0 0 1 590 830" fill="none" data-s stroke-width="1.5"/>
+        <circle cx="495" cy="500" r="300" data-f="red"/>
+        <path class="mul" d="M110 890 L110 640 A250 250 0 0 1 360 890 Z" data-f="blue"/>
+        <path d="M110 890 L110 640 A250 250 0 0 1 360 890 Z" fill="url(#hatchC)" opacity=".55"/>
+        <g transform="rotate(45 790 260)">
+          <rect class="mul" x="745" y="215" width="90" height="90" data-f="yellow"/>
+        </g>
+      </g>
+      <rect x="385" y="220" width="70" height="560" data-f="ink"/>
+      <rect x="540" y="220" width="70" height="560" data-f="ink"/>
+      <g>
+        <line x1="250" y1="840" x2="760" y2="840" data-s stroke-width="2"/>
+        <line x1="250" y1="828" x2="250" y2="852" data-s stroke-width="2"/><line x1="335" y1="832" x2="335" y2="848" data-s stroke-width="2"/>
+        <line x1="420" y1="832" x2="420" y2="848" data-s stroke-width="2"/><line x1="505" y1="828" x2="505" y2="852" data-s stroke-width="2"/>
+        <line x1="590" y1="832" x2="590" y2="848" data-s stroke-width="2"/><line x1="675" y1="832" x2="675" y2="848" data-s stroke-width="2"/>
+        <line x1="760" y1="828" x2="760" y2="852" data-s stroke-width="2"/>
+      </g>
+      <line x1="130" y1="150" x2="870" y2="850" data-s stroke-width="2"/>
+      <circle cx="790" cy="770" r="70" fill="none" data-s stroke-width="3"/>
+      <rect x="170" y="170" width="44" height="44" data-f="red"/>
+      <rect x="214" y="214" width="22" height="22" data-f="ink"/>
+      <g>
+        <circle cx="600" cy="140" r="9" data-f="ink"/><circle cx="640" cy="140" r="9" data-f="ink"/><circle cx="680" cy="140" r="9" data-f="ink"/>
+      </g>
+    </svg>
+  </div>
+
+  <section class="ch end" id="c7" data-dark>
+    <div class="grid">
+      <p class="lab"><i>Contact</i></p>
+      <div class="rev">
+        <h2>Tell us the story<span class="r">.</span></h2>
+        <p>It only works if you have something to say: we empower your substance.</p>
+        <a class="mail" href="mailto:hello@11-studio.it">hello@11-studio.it</a>
+      </div>
+    </div>
+  </section>
+
+
+</div>
+</div>
+
+<div class="df-room" aria-hidden="true"></div>
+
+<footer class="doc-foot" aria-label="Contact">
+  <img class="df-mark" src="img/UNDICI.png" alt="" aria-hidden="true">
+  <div class="df-details">
+    <p class="df-lead">pursuit of a <em>Vision</em></p>
+    <p class="df-contact"><a href="mailto:hello@11-studio.it">hello@11-studio.it</a></p>
+    <p class="df-legal">&copy; 2026 11STUDIO</p>
+    <p class="df-place">Rome &mdash; Pescara</p>
+  </div>
+  <img class="df-logo" src="img/LOGO.png" width="1579" height="259" alt="" aria-hidden="true" loading="lazy" decoding="async">
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root   = document.documentElement;
+  var chaps  = [].slice.call(document.querySelectorAll('.ch'));
+  var plates = [].slice.call(document.querySelectorAll('.plate'));
+  var sheet  = document.querySelector('.sheet');
+  var vprog  = document.querySelector('.vprog');
+  var vfill  = vprog && vprog.firstChild;
+  var darks  = [].slice.call(document.querySelectorAll('[data-dark]'));
+  var block  = document.querySelector('[data-words]');
+
+  /* ---- split the reading block into words ---- */
+  var words = [], lastO = [];
+  if (block) {
+    var frag = document.createDocumentFragment();
+    block.textContent.split(/\s+/).forEach(function(t, i, arr){
+      var w = document.createElement('w');
+      w.textContent = t;
+      frag.appendChild(w);
+      if (i < arr.length - 1) frag.appendChild(document.createTextNode(' '));
+      words.push(w); lastO.push(-1);
+    });
+    block.textContent = '';
+    block.appendChild(frag);
+  }
+
+  /* ---- clock: same format as the home of 11-studio.it ---- */
+  var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function clock(){
+    var now = new Date(), h = now.getHours(), mm = String(now.getMinutes()).padStart(2, '0');
+    var ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    var t = document.querySelector('.time-display'), d = document.querySelector('.date-display');
+    if (t) { t.innerHTML = h + '<span class="time-colon">:</span>' + mm + ap; t.setAttribute('aria-label', h + ':' + mm + ' ' + ap); }
+    if (d) {
+      var day = String(now.getDate()).padStart(2, '0');
+      d.innerHTML = WD[now.getDay()] + ' <span class="date-day">' + day + '</span> ' + MO[now.getMonth()];
+      d.setAttribute('aria-label', WD[now.getDay()] + ' ' + day + ' ' + MO[now.getMonth()]);
+    }
+  }
+  clock();
+  setTimeout(function tickClock(){ clock(); setTimeout(tickClock, 60000); },
+    (60 - new Date().getSeconds()) * 1000 - new Date().getMilliseconds());
+
+  if (reduce) {
+    words.forEach(function(w){ w.style.opacity = 1; });
+    return;
+  }
+
+
+  /* ---- scramble: every letter flickers through random glyphs before it settles ---- */
+  var UP = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', LO = 'abcdefghijklmnopqrstuvwxyz', SY = '0123456789#%&*+=/<>?!@$';
+  function glyph(c){
+    var r = Math.random();
+    if (r < 0.18) return SY[(Math.random() * SY.length) | 0];
+    var set = c === c.toUpperCase() && c !== c.toLowerCase() ? UP : LO;
+    return set[(Math.random() * set.length) | 0];
+  }
+
+  function prep(el){
+    var nodes = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) nodes.push(tw.currentNode);
+    var chars = [];
+    nodes.forEach(function(n){
+      if (!/\S/.test(n.nodeValue)) return;
+      var frag = document.createDocumentFragment(), buf = '';
+      Array.from(n.nodeValue).forEach(function(c){
+        if (/\s/.test(c)) { buf += c; return; }
+        if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; }
+        var sp = document.createElement('span');
+        sp.className = 'g';
+        sp.setAttribute('data-g', '');
+        sp.textContent = c;
+        frag.appendChild(sp);
+        chars.push(sp);
+      });
+      if (buf) frag.appendChild(document.createTextNode(buf));
+      n.parentNode.replaceChild(frag, n);
+    });
+    el._sc = chars;
+  }
+
+  var jobs = [], ticking = false;
+  function play(el, delay){
+    var c = el._sc;
+    if (!c) return;
+    el._sc = null;
+    el._busy = true;
+    var t0 = performance.now() + (delay || 0);
+    var step = Math.min(24, 650 / c.length);       /* long paragraphs don't take forever */
+    jobs.push({ el: el, left: c.length, items: c.map(function(sp, i){
+      var a = t0 + i * step + Math.random() * 40;
+      return { sp: sp, a: a, z: a + 240 + Math.random() * 360, t: 0 };
+    })});
+    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+  }
+
+  function tick(now){
+    for (var j = jobs.length - 1; j >= 0; j--) {
+      var job = jobs[j];
+      for (var k = 0; k < job.items.length; k++) {
+        var it = job.items[k];
+        if (!it.sp || now < it.a) continue;
+        if (!it.sp.parentNode) { it.sp = null; job.left--; continue; }   /* replaced meanwhile (the clock) */
+        if (now >= it.z) {
+          it.sp.parentNode.replaceChild(document.createTextNode(it.sp.textContent), it.sp);
+          it.sp = null; job.left--;
+        } else if (now - it.t > 55) {
+          it.sp.setAttribute('data-g', glyph(it.sp.textContent));
+          it.t = now;
+        }
+      }
+      if (!job.left) { job.el.normalize(); job.el._busy = false; jobs.splice(j, 1); }
+    }
+    if (jobs.length) requestAnimationFrame(tick); else ticking = false;
+  }
+
+
+  /* ---- the two rooms ---- */
+  var KEYS  = ['ink','ground','mute','faint','rule'];
+  var PAPER = { ink:[21,21,19],    ground:[243,243,240], mute:[135,135,127], faint:[192,192,183], rule:[221,221,215] };
+  var NIGHT = { ink:[240,239,234], ground:[19,19,17],    mute:[128,128,120], faint:[62,62,57],    rule:[44,44,40]   };
+  var lastDark = -1;
+
+  function paint(t){
+    if (Math.abs(t - lastDark) < 0.004) return;
+    lastDark = t;
+    for (var k = 0; k < KEYS.length; k++) {
+      var a = PAPER[KEYS[k]], b = NIGHT[KEYS[k]];
+      var r = Math.round(a[0] + (b[0] - a[0]) * t);
+      var g = Math.round(a[1] + (b[1] - a[1]) * t);
+      var bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      root.style.setProperty('--' + KEYS[k], 'rgb(' + r + ',' + g + ',' + bl + ')');
+    }
+  }
+
+
+  /* ---- scroll velocity, damped: the sentence thins out when you rush it ---- */
+  var prevY = window.scrollY, vel = 0, wNow = 500, tNow = -0.028;
+  var running = false;
+
+  function frame(){
+    running = false;
+    var vh = window.innerHeight;
+    var y  = window.scrollY;
+
+    /* progress: the page itself, not the footer under it; the line steps
+       aside as the footer comes up */
+    var sr = sheet.getBoundingClientRect();
+    var span = sheet.offsetHeight - vh;
+    var pr = span > 0 ? Math.min(1, Math.max(0, -sr.top / span)) : 1;
+    vfill.style.transform = 'scaleY(' + pr.toFixed(4) + ')';
+    var up = (vh - sr.bottom) / (vh * 0.2);
+    vprog.style.opacity = (1 - Math.min(1, Math.max(0, up))).toFixed(3);
+
+    /* how much of the screen a dark chapter holds, smoothed at the edges */
+    /* only the part of the screen the page still covers counts (the footer
+       underneath takes the rest at the very end) */
+    var vis = Math.min(vh, sheet.getBoundingClientRect().bottom);
+    var dark = 0;
+    for (var i = 0; i < darks.length; i++) {
+      var r = darks[i].getBoundingClientRect();
+      var covered = Math.min(r.bottom, vis) - Math.max(r.top, 0);
+      var t = covered / Math.max(1, Math.min(vis, r.height || vh));
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      t = t * t * (3 - 2 * t);
+      if (t > dark) dark = t;
+    }
+    paint(dark);
+
+    /* velocity: measured raw, released slowly */
+    var raw = Math.abs(y - prevY);
+    prevY = y;
+    vel = Math.max(raw, vel * 0.86);
+    var rush = Math.min(1, vel / 55);
+
+    if (words.length) {
+      /* tied to the chapter, not the paragraph: the sentence is fully lit
+         by the time the snap lands (chapter top at 0), wherever the text sits */
+      var top = block.closest('.ch').getBoundingClientRect().top;
+      var from = vh * 0.9, to = vh * 0.12;
+      var p = (from - top) / (from - to);
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+
+      var SPREAD = 3.5;                       /* words mid-fade at any moment */
+      var headi = p * (words.length + SPREAD);
+      for (var j = 0; j < words.length; j++) {
+        var f = (headi - j) / SPREAD;
+        f = f < 0 ? 0 : f > 1 ? 1 : f;
+        var o = Math.round((0.14 + 0.86 * f) * 100) / 100;
+        if (o !== lastO[j]) { words[j].style.opacity = o; lastO[j] = o; }
+      }
+
+      /* weight and tracking ease toward the target, they never snap to it */
+      wNow += ((500 - 92 * rush) - wNow) * 0.11;
+      tNow += ((-0.028 + 0.020 * rush) - tNow) * 0.11;
+      block.style.fontWeight = wNow.toFixed(1);
+      block.style.letterSpacing = tNow.toFixed(4) + 'em';
+    }
+
+    /* keep ticking only while something is still settling */
+    if (vel > 0.4 || Math.abs(wNow - 500) > 0.4) start();
+  }
+
+  function start(){
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }
+
+  window.addEventListener('scroll', start, { passive: true });
+  window.addEventListener('resize', start, { passive: true });
+  frame();
+
+
+  /* scramble triggers: a chapter plays its text once it is actually on screen,
+     so a snap that lands late (or jumps past) never eats the entrance */
+  var SEL = '.hmeta > span, h1, .lab, .read, .creed li, .big li, .end h2, .end p, .mail';
+  var groups = new Map();
+  document.querySelectorAll(SEL).forEach(function(el){
+    var g = el.closest('.ch') || chaps[0];   /* the header plays with the hero */
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(el);
+    prep(el);
+  });
+
+  function playGroup(g){
+    var list = groups.get(g);
+    if (!list) return;
+    groups.delete(g);
+    list.forEach(function(el, i){ play(el, i * 110); });
+  }
+
+  var scIO = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (e.isIntersecting) { playGroup(e.target); scIO.unobserve(e.target); }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });
+  groups.forEach(function(_, g){ scIO.observe(g); });
+
+  /* plates: every shape gets a depth and a way out from the centre */
+  plates.forEach(function(pl){
+    var svg = pl.querySelector('svg');
+    var els = [];
+    [].slice.call(svg.children).forEach(function(c){
+      if (c.tagName === 'defs') return;
+      var kinds = {};
+      [].slice.call(c.children).forEach(function(k){ kinds[k.tagName] = 1; });
+      if (c.tagName === 'g' && !c.getAttribute('transform') && Object.keys(kinds).length > 1) {
+        /* a mixed group is just a wrapper: its pieces move on their own.
+           A group of one kind (dots, a checker, a ruler) moves as one */
+        [].slice.call(c.children).forEach(function(k){ els.push(k); });
+      } else els.push(c);
+    });
+    els.forEach(function(el, i){
+      if (el.getAttribute('transform')) {          /* CSS would override a rotate: wrap it */
+        var w = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        el.parentNode.insertBefore(w, el); w.appendChild(el); el = w;
+      }
+      var b = el.getBBox();
+      var cx = b.x + b.width / 2 - 500, cy = b.y + b.height / 2 - 500;
+      el.classList.add('el');
+      el.style.setProperty('--sx', (cx / 500 * 34).toFixed(1));
+      el.style.setProperty('--sy', (cy / 500 * 34).toFixed(1));
+      el.style.setProperty('--dp', (8 + (i * 7) % 22).toFixed(0));
+    });
+  });
+
+  /* the whole screen listens: wherever the pointer is while a plate is on
+     screen (margins included), the shapes follow it; they open up only when
+     the pointer is on the drawing itself */
+  var px = -1, py = -1;
+  function follow(){
+    var vw = window.innerWidth;
+    plates.forEach(function(pl){
+      var r = pl.getBoundingClientRect();
+      var on = px >= 0 && py >= r.top && py < r.bottom;
+      if (on) {
+        var my = ((py - r.top) / r.height) * 2 - 1;
+        pl.style.setProperty('--mx', ((px / vw) * 2 - 1).toFixed(3));
+        pl.style.setProperty('--my', Math.max(-1, Math.min(1, my)).toFixed(3));
+        /* the opening (scale + spread) only while the pointer is on the drawing */
+        var sr = pl.querySelector('svg').getBoundingClientRect();
+        var over = px >= sr.left && px <= sr.right && py >= sr.top && py <= sr.bottom;
+        pl.style.setProperty('--hv', over ? '1' : '0');
+      } else if (pl._on) {
+        pl.style.setProperty('--mx', '0'); pl.style.setProperty('--my', '0'); pl.style.setProperty('--hv', '0');
+      }
+      pl._on = on;
+    });
+  }
+  window.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch') return;
+    px = e.clientX; py = e.clientY; follow();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', function(){ px = py = -1; follow(); });
+  window.addEventListener('scroll', function(){ if (px >= 0) follow(); }, { passive: true });
+
+  /* the big words glitch again under the pointer */
+  document.querySelectorAll('.big li').forEach(function(el){
+    el.addEventListener('mouseenter', function(){
+      if (el._sc || el._busy) return;
+      prep(el); play(el, 0);
+    });
+  });
+})();
+</script>
+</html>
